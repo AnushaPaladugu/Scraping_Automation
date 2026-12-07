@@ -1,16 +1,20 @@
 import express, { Request, Response, NextFunction } from "express";
 import cors from "cors";
+import cookieParser from "cookie-parser";
 import routes from "./routes";
+import { config } from "./config";
 import { logger } from "./utils/logger";
 
 const app = express();
 
 app.use(cors({
-  origin: "*",
+  origin: config.FRONTEND_URL,
+  credentials: true,
   methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization"],
 }));
 
+app.use(cookieParser());
 app.use(express.json({ limit: "50mb" }));
 app.use(express.urlencoded({ extended: true, limit: "50mb" }));
 

@@ -1,5 +1,6 @@
 import axios from "axios";
 import {
+  AuthUser,
   CompanyDiscoveryResult,
   NormalizedJob,
   BulkScrapingTask,
@@ -10,9 +11,48 @@ import {
 const client = axios.create({
   baseURL: "/api",
   timeout: 90000,
+  withCredentials: true,
 });
 
+let onUnauthorizedCallback: (() => void) | null = null;
+
+export function registerUnauthorizedHandler(handler: () => void): () => void {
+  onUnauthorizedCallback = handler;
+  return () => {
+    if (onUnauthorizedCallback === handler) {
+      onUnauthorizedCallback = null;
+    }
+  };
+}
+
+client.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const status = error?.response?.status;
+    const url: string = error?.config?.url || "";
+    if (status === 401 && !url.includes("/auth/me") && !url.includes("/auth/logout")) {
+      onUnauthorizedCallback?.();
+    }
+    return Promise.reject(error);
+  }
+);
+
 export const apiService = {
+  // Authentication
+  async getAuthStatus(): Promise<{ configured: boolean }> {
+    const res = await client.get<{ configured: boolean }>("/auth/status");
+    return res.data;
+  },
+
+  async getCurrentUser(): Promise<{ authenticated: boolean; user: AuthUser }> {
+    const res = await client.get<{ authenticated: boolean; user: AuthUser }>("/auth/me");
+    return res.data;
+  },
+
+  async logout(): Promise<void> {
+    await client.post("/auth/logout");
+  },
+
   // Discovery
   async discoverSingleCompany(params: {
     companyName: string;

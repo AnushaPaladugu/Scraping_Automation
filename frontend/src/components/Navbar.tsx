@@ -8,8 +8,10 @@ import {
   Briefcase,
   Download,
   ScrollText,
+  LogOut,
 } from "lucide-react";
 import { useApp } from "../context/AppContext";
+import { useAuth } from "../context/AuthContext";
 
 export type NavTab =
   | "dashboard"
@@ -28,7 +30,10 @@ interface NavbarProps {
 
 export const Navbar: React.FC<NavbarProps> = ({ activeTaskId: propActiveTaskId }) => {
   const { activeTaskId: contextActiveTaskId } = useApp();
+  const { user, logout } = useAuth();
   const currentActiveTaskId = propActiveTaskId ?? contextActiveTaskId;
+
+  const userInitial = (user?.name || user?.email || "U").charAt(0).toUpperCase();
 
   const navItems: Array<{ to: string; label: string; icon: React.ReactNode; badge?: string }> = [
     { to: "/", label: "Dashboard", icon: <LayoutDashboard className="w-4 h-4" /> },
@@ -89,6 +94,39 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTaskId: propActiveTaskId }
               </Link>
             ))}
           </nav>
+
+          {/* Signed-in user & Sign Out */}
+          {user && (
+            <div className="flex items-center gap-2.5 pl-2 border-l border-slate-200">
+              <div className="flex items-center gap-2">
+                {user.picture ? (
+                  <img
+                    src={user.picture}
+                    alt={user.name}
+                    referrerPolicy="no-referrer"
+                    className="w-8 h-8 rounded-full border border-slate-200 object-cover"
+                  />
+                ) : (
+                  <div className="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 font-bold text-xs flex items-center justify-center border border-emerald-200">
+                    {userInitial}
+                  </div>
+                )}
+                <div className="hidden lg:block leading-tight max-w-[140px]">
+                  <div className="text-xs font-semibold text-slate-800 truncate">{user.name}</div>
+                  <div className="text-[10px] text-slate-500 truncate">{user.email}</div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => void logout()}
+                title="Sign out"
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-rose-700 hover:bg-rose-50 border border-slate-200 hover:border-rose-200 transition-colors"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Sign out</span>
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </header>

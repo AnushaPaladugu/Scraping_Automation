@@ -1,3 +1,10 @@
+export interface AuthUser {
+  sub: string;
+  email: string;
+  name: string;
+  picture?: string;
+}
+
 export type DetectionStatus = "confirmed" | "inferred" | "failed";
 
 export interface CompanyDiscoveryResult {
